@@ -1,0 +1,4 @@
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.AssemblyInfoInputs.cache
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.AssemblyInfo.cs
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.csproj.CoreCompileInputs.cache
