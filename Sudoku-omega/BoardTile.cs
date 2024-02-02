@@ -6,13 +6,13 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega
 {
-    internal class BoardTile
+    internal class BoardTile 
     {
         // object represents a tile in a soduko board
         // it contains its current value and a list of the possible values 
         // it can logically have according to the given board
-        private char value { get; set; }
-        private List<char> PossibleValues { get; set; }
+        public char value { get; set; }
+        public List<char> PossibleValues { get; set; }
 
         public BoardTile(char value)
         {

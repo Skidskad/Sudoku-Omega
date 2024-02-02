@@ -2,3 +2,13 @@ C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-om
 C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.AssemblyInfoInputs.cache
 C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.AssemblyInfo.cs
 C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.csproj.CoreCompileInputs.cache
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\bin\Debug\net7.0\Sudoku-omega.exe
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\bin\Debug\net7.0\Sudoku-omega.deps.json
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\bin\Debug\net7.0\Sudoku-omega.runtimeconfig.json
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\bin\Debug\net7.0\Sudoku-omega.dll
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\bin\Debug\net7.0\Sudoku-omega.pdb
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.dll
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\refint\Sudoku-omega.dll
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.pdb
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.genruntimeconfig.cache
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\ref\Sudoku-omega.dll
