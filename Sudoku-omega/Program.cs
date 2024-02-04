@@ -1,4 +1,5 @@
 ﻿using Sudoku_omega.CustomExceptions;
+using Sudoku_omega.Interfaces;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -25,8 +26,10 @@ namespace Sudoku_omega
                 {
                     Stopwatch watch = new Stopwatch();
                     watch.Start();
-                    Solver solver = new Solver(puzzleString, minValue);
-                    solver.solve(puzzleString, minValue);
+                    Iboard board = new MatrixBoard(puzzleString, minValue);
+                    board.buildSudokuBoard(puzzleString);
+                    Isolver solver = new BackTrackingSolver(board);
+                    solver.solve();
                     watch.Stop();
                     Console.WriteLine(watch.ElapsedMilliseconds);
                     Console.WriteLine("Sudoku solved successfully.");

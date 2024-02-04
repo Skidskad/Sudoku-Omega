@@ -7,7 +7,7 @@ using System.Collections.Generic;
 
 namespace Sudoku_omega
 {
-    internal class BoardTile 
+    internal class BoardTile
     {
         // object represents a tile in a soduko board
         // it contains its current value and a list of the possible values 
@@ -15,7 +15,7 @@ namespace Sudoku_omega
         public char value { get; set; }
         public Dictionary<char, int> possibleValues { get; set; }
 
-        public BoardTile(char value,char minValue,int dimension)
+        public BoardTile(char value, char minValue, int dimension)
         {
             this.value = value;
             possibleValues = new Dictionary<char, int>();
