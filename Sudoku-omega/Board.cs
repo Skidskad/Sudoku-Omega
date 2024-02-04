@@ -30,13 +30,16 @@ namespace Sudoku_omega
             if (sqrt > 25)
                 throw new WrongBoardInputException("Input for board is too long , max size for a board is 25x25.");
             dimension = (int)sqrt;
+            this.minValue = minValue;
             subSquareDimension = (int)Math.Sqrt(dimension);
             tiles = new BoardTile[dimension, dimension];
-            this.minValue = minValue;
+            for (int i = 0; i < dimension; i++)
+                for (int j = 0; j < dimension; j++)
+                    tiles[i, j] = new BoardTile('0', minValue, dimension);
             ValidateAndInitialize(input);
         }
 
-        public void ValidateAndInitialize(string input)
+        private void ValidateAndInitialize(string input)
         {
             // method validates input for a sudoku board and initializes it
             char inputChr;
@@ -44,12 +47,40 @@ namespace Sudoku_omega
                 for (int j = 0; j < dimension; j++)
                 {
                     inputChr = input[i * dimension + j];
-                    if ((inputChr < minValue
-                        || inputChr > minValue + dimension-1)
-                        && inputChr!=emptyTile)
-                        throw new WrongBoardInputException("Input contains invalid characters in relation to the inputs dimensions and minimun value .");
-                    tiles[i,j] = new BoardTile(input[i * dimension + j]);
+                    if(inputChr!=emptyTile)
+                    {
+                        if (inputChr < minValue
+                        || inputChr > minValue + dimension - 1)
+                            throw new WrongBoardInputException("Input contains invalid characters in relation " +
+                                "to the inputs dimensions and minimun value .");
+                        if (!isSafe(i, j, input[i * dimension + j]))
+                            throw new BoardUnsolvableException();
+                        tiles[i, j] = new BoardTile(inputChr, minValue, dimension);
+                    }
                 }
+        }
+        public bool isSafe(int row, int col,
+                    char value)
+        {
+
+            for (int x = 0; x < dimension; x++)
+                if (tiles[row, x].value == value)
+                    return false;
+
+            for (int x = 0; x < dimension; x++)
+                if (tiles[x, col].value == value)
+                    return false;
+
+
+            int startRow = (int)(row / subSquareDimension) * subSquareDimension
+                , startCol = (int)(col / subSquareDimension) * subSquareDimension;
+
+            for (int i = 0; i < subSquareDimension; i++)
+                for (int j = 0; j < subSquareDimension; j++)
+                    if (tiles[i + startRow, j + startCol].value == value)
+                        return false;
+
+            return true;
         }
     }
 }

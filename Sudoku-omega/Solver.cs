@@ -1,6 +1,7 @@
 ﻿using Sudoku_omega.CustomExceptions;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -17,57 +18,55 @@ namespace Sudoku_omega
             for (int i = 0; i < board.dimension; i++)
                 for (int j = 0; j < board.dimension; j++)
                 {
-                    if (board.tiles[i, j].value == Board.emptyTile)
+                    if (board.tiles[i, j].value != Board.emptyTile)
                     {
-                        insertPossibleValues(i, j);
-                        if (board.tiles[i, j].PossibleValues.Count == 0)
-                            throw new BoardUnsolvableException();
+                        updatePossibleValues(i, j,0);
                     }
                 }
         }
 
-        private void insertPossibleValues(int row , int col )
+        private void updatePossibleValues(int row , int col ,int presenceIndicator )
         {
-            // first add all the possible values of the board
-
-            for (char value = board.minValue; value < (char)(board.minValue + board.dimension); value++)
-            {
-                board.tiles[row,col].PossibleValues.Add(value);
-            }
-
             int subSquareStartRow = (int)(row / board.subSquareDimension) * board.subSquareDimension;
             int subSquareStartCol = (int)(col / board.subSquareDimension) * board.subSquareDimension;
-
+            char updatedValue = board.tiles[row, col].value;
+            char tileValue;
             // go over the tiles subSquare and remove non '0' values found from the tile possibleValues
 
             for (int i = subSquareStartRow; i < subSquareStartRow + board.subSquareDimension; i++)
             {
                 for (int j = subSquareStartCol; j < subSquareStartCol + board.subSquareDimension; j++)
                 {
-                    char tileValue = board.tiles[i,j].value;
-                    if (tileValue != Board.emptyTile)
+                    tileValue = board.tiles[i,j].value;
+                    if (tileValue == Board.emptyTile)
                     {
-                        board.tiles[row,col].PossibleValues.Remove(tileValue);
+                        board.tiles[i,j].possibleValues[updatedValue]= presenceIndicator;
+                        if (board.tiles[i, j].possibleValues.All(kvp => kvp.Value == 0))
+                            throw new BoardUnsolvableException();
                     }
                 }
             }
             // go over the entire row and remove non '0' values found from the tile possibleValues
             for (int j = 0; j < board.dimension; j++)
             {
-                char tileValue = board.tiles[row,j].value;
-                if (tileValue != Board.emptyTile)
-                {
-                    board.tiles[row,col].PossibleValues.Remove(tileValue);
+                tileValue = board.tiles[row, j].value;
+                if (tileValue == Board.emptyTile)
+                {        
+                    board.tiles[row, j].possibleValues[updatedValue] = presenceIndicator;
+                    if (board.tiles[row, j].possibleValues.All(kvp => kvp.Value == 0))
+                        throw new BoardUnsolvableException();
                 }
             }
 
             // Go over the entire column and remove non '0' values found from the tile possibleValues
             for (int i = 0; i < board.dimension; i++)
             {
-                char tileValue = board.tiles[i,col].value;
-                if (tileValue != Board.emptyTile)
-                {
-                    board.tiles[row,col].PossibleValues.Remove(tileValue);
+                tileValue = board.tiles[i,col].value;
+                if (tileValue == Board.emptyTile)
+                {                   
+                    board.tiles[i, col].possibleValues[updatedValue] = presenceIndicator;
+                    if (board.tiles[i,col].possibleValues.All(kvp => kvp.Value == 0))
+                        throw new BoardUnsolvableException();
                 }
             }
 
@@ -99,14 +98,13 @@ namespace Sudoku_omega
             if (board.tiles[row,col].value != '0')
                 return solveSudokuReq( row, col + 1);
 
-            foreach (char character in board.tiles[row,col].PossibleValues)
+            foreach (char character in board.tiles[row, col].possibleValues.Keys)
             {
 
-                if (isSafe( row, col, character))
+                if (board.isSafe( row, col, character))
                 {
 
                     board.tiles[row,col].value = character;
-
                     if (solveSudokuReq(row, col + 1))
                         return true;
                 }
@@ -115,28 +113,10 @@ namespace Sudoku_omega
             }
             return false;
         }
-        private bool isSafe(int row, int col,
-                     char value)
+
+        private void restorePossibleValues(int row , int col)
         {
 
-            for (int x = 0; x <board.dimension; x++)
-                if (board.tiles[row,x].value == value)
-                    return false;
-
-            for (int x = 0; x < board.dimension; x++)
-                if (board.tiles[x,col].value == value)
-                    return false;
-
-
-            int startRow = (int)(row / board.subSquareDimension) * board.subSquareDimension
-                , startCol = (int)(col / board.subSquareDimension) * board.subSquareDimension;
-
-            for (int i = 0; i < board.subSquareDimension; i++)
-                for (int j = 0; j < board.subSquareDimension; j++)
-                    if (board.tiles[i + startRow, j + startCol].value == value)
-                        return false;
-
-            return true;
         }
 
         private void print()
