@@ -37,11 +37,11 @@ namespace Sudoku_omega
             {
                 for (int j = subSquareStartCol; j < subSquareStartCol + board.subSquareDimension; j++)
                 {
-                    tileValue = board.tiles[i,j].value;
+                    tileValue = board.tiles[i, j].value;
                     if (tileValue == Board.emptyTile)
                     {
-                        board.tiles[i,j].possibleValues[updatedValue]= presenceIndicator;
-                        if (board.tiles[i, j].possibleValues.All(kvp => kvp.Value == 0))
+                        board.tiles[i, j].possibleValues.Remove(tileValue);
+                        if (board.tiles[i, j].possibleValues.Count==0)
                             throw new BoardUnsolvableException();
                     }
                 }
@@ -51,9 +51,9 @@ namespace Sudoku_omega
             {
                 tileValue = board.tiles[row, j].value;
                 if (tileValue == Board.emptyTile)
-                {        
-                    board.tiles[row, j].possibleValues[updatedValue] = presenceIndicator;
-                    if (board.tiles[row, j].possibleValues.All(kvp => kvp.Value == 0))
+                {
+                    board.tiles[row, j].possibleValues.Remove(tileValue);
+                    if (board.tiles[row, j].possibleValues.Count == 0)
                         throw new BoardUnsolvableException();
                 }
             }
@@ -61,11 +61,11 @@ namespace Sudoku_omega
             // Go over the entire column and remove non '0' values found from the tile possibleValues
             for (int i = 0; i < board.dimension; i++)
             {
-                tileValue = board.tiles[i,col].value;
+                tileValue = board.tiles[i, col].value;
                 if (tileValue == Board.emptyTile)
-                {                   
-                    board.tiles[i, col].possibleValues[updatedValue] = presenceIndicator;
-                    if (board.tiles[i,col].possibleValues.All(kvp => kvp.Value == 0))
+                {
+                    board.tiles[i, col].possibleValues.Remove(tileValue);
+                    if (board.tiles[i, col].possibleValues.Count == 0)
                         throw new BoardUnsolvableException();
                 }
             }
@@ -98,7 +98,7 @@ namespace Sudoku_omega
             if (board.tiles[row,col].value != '0')
                 return solveSudokuReq( row, col + 1);
 
-            foreach (char character in board.tiles[row, col].possibleValues.Keys)
+            foreach (char character in board.tiles[row, col].possibleValues)
             {
 
                 if (board.isSafe( row, col, character))
@@ -112,11 +112,6 @@ namespace Sudoku_omega
                 board.tiles[row,col].value = '0';
             }
             return false;
-        }
-
-        private void restorePossibleValues(int row , int col)
-        {
-
         }
 
         private void print()

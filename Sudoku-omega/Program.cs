@@ -26,6 +26,10 @@ namespace Sudoku_omega
                     Stopwatch watch = new Stopwatch();
                     watch.Start();
                     Solver solver = new Solver(puzzleString, minValue);
+                    watch.Stop();
+                    Console.WriteLine(watch.ElapsedMilliseconds);
+                    watch.Restart();
+                    watch.Start();
                     solver.solve(puzzleString, minValue);
                     watch.Stop();
                     Console.WriteLine(watch.ElapsedMilliseconds);
