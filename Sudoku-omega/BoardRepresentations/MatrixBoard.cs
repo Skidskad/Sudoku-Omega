@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Sudoku_omega
+namespace Sudoku_omega.BoardRepresentations
 {
     internal class MatrixBoard : Iboard
     {
@@ -77,12 +77,12 @@ namespace Sudoku_omega
                     return false;
 
 
-            int startRow = (int)(row / subSquareDimension) * subSquareDimension
-                , startCol = (int)(col / subSquareDimension) * subSquareDimension;
+            int subSquareStartRow = (int)(row / subSquareDimension) * subSquareDimension;
+            int subSquareStartCol = (int)(col / subSquareDimension) * subSquareDimension;
 
-            for (int i = 0; i < subSquareDimension; i++)
-                for (int j = 0; j < subSquareDimension; j++)
-                    if (tiles[i + startRow, j + startCol].value == value)
+            for (int i = subSquareStartRow; i < subSquareStartRow + subSquareDimension; i++)
+                for (int j = subSquareStartCol; j < subSquareStartCol + subSquareDimension; j++)
+                    if (tiles[i , j ].value == value)
                         return false;
 
             return true;

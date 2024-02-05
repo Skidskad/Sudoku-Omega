@@ -6,7 +6,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Sudoku_omega
+namespace Sudoku_omega.Solvers
 {
     internal class BackTrackingSolver : Isolver
     {
@@ -100,13 +100,11 @@ namespace Sudoku_omega
                 {
                     if (board.isSafe(row, col, character))
                     {
-
                         board.getTile(row, col).value = character;
                         if (solveSudokuReq(row, col + 1))
                             return true;
                         board.getTile(row, col).value = board.emptyTile;
                     }
-
                 }
             }
             return false;

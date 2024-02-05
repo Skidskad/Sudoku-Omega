@@ -6,8 +6,8 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.CustomExceptions
 {
-    internal class WrongBoardException :Exception
+    internal class WrongBoardInputException : Exception
     {
-        public WrongBoardException(string message) : base(message) { }
+        public WrongBoardInputException(string message) : base(message) { }
     }
 }

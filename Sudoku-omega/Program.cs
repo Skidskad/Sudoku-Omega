@@ -6,6 +6,8 @@ using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Sudoku_omega.BoardRepresentations;
+using Sudoku_omega.Solvers;
 
 namespace Sudoku_omega
 {
@@ -19,7 +21,6 @@ namespace Sudoku_omega
                 Console.WriteLine("Enter the minimum value (char) for the Sudoku puzzle:");
                 char minValue = Console.ReadKey().KeyChar;
                 Console.WriteLine(); 
-
                 Console.WriteLine("Enter the Sudoku puzzle as a string (use '0' for empty cells):");
                 string puzzleString = Console.ReadLine();
                 try
