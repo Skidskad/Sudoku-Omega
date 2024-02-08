@@ -6,12 +6,14 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.Interfaces
 {
+    /// <summary>
+    /// interface for an input and output handler
+    /// </summary>
     internal interface IOHandler
     {
         char ReadChar();
-        string ReadString();
+        string ReadLine();
         void WriteChar(char data);
-
-        void WriteLine(string data);
+        void WriteLine(params object[] data);
     }
 }

@@ -10,79 +10,85 @@ namespace Sudoku_omega.BoardRepresentations
 {
     internal class MatrixBoard : Iboard
     {
-        // a generic board object 
+        // a generic board object for representing a sudoku board
+        // board is represented by a 2d matrix
         // size is customizable and is determined by length of input
         // minimun filling value is also customizable (1 for defualt boards)
         // rest of filling values are dictated by the dimensions of the board 
 
-        public char emptyTile { get; set; }
-        public char minValue { get; set; }
+        public char EmptyTile { get; set; } = '0';
+        public char MinValue { get; set; }
         public BoardTile[,] tiles;
-        public int dimension { get; set; }
-        public int subSquareDimension { get; set; }
+        public int Dimension { get; set; }
+        public int SubSquareDimension { get; set; }
 
-        public MatrixBoard(string input, char minValue)
+        public MatrixBoard(int inputLength, char minValue)
         {
-            double sqrt = Math.Sqrt(input.Length);
+            // add check for enough ascci characters , in relation to dimension and minValue
+            double sqrt = Math.Sqrt(inputLength);
             if (sqrt % 1 != 0)
                 throw new WrongBoardInputException("Input length does not form a square board.");
             if (Math.Sqrt(sqrt) % 1 != 0)
                 throw new WrongBoardInputException("Input length cannot be used to divide board into subSquare regions.");
             if (sqrt > 25)
                 throw new WrongBoardInputException("Input for board is too long , max size for a board is 25x25.");
-            dimension = (int)sqrt;
-            this.minValue = minValue;
-            subSquareDimension = (int)Math.Sqrt(dimension);
-            emptyTile = '0';
-            tiles = new BoardTile[dimension, dimension];
-            for (int i = 0; i < dimension; i++)
-                for (int j = 0; j < dimension; j++)
-                    tiles[i, j] = new BoardTile('0', minValue, dimension);
+            Dimension = (int)sqrt;
+            this.MinValue = minValue;
+            //checking if there are enough ascii values in the ascii table to represent the board
+            if (Dimension > (127 - (int)MinValue + 1))
+                throw new WrongBoardInputException("not enough chars " +
+                    "availabe to create a board with MinValue : " + MinValue + 
+                    "\n and dimensions :" + Dimension + "*" + Dimension);
+            SubSquareDimension = (int)Math.Sqrt(Dimension);
+            tiles = new BoardTile[Dimension, Dimension];
+            for (int i = 0; i < Dimension; i++)
+                for (int j = 0; j < Dimension; j++)
+                    tiles[i, j] = new BoardTile(EmptyTile, this);
         }
 
-        public void buildSudokuBoard(string input)
+        public void BuildSudokuBoard(string input)
         {
             // method validates input for a sudoku board and initializes it
             char inputChr;
-            for (int i = 0; i < dimension; i++)
-                for (int j = 0; j < dimension; j++)
+            for (int i = 0; i < Dimension; i++)
+                for (int j = 0; j < Dimension; j++)
                 {
-                    inputChr = input[i * dimension + j];
-                    if (inputChr != emptyTile)
+                    inputChr = input[i * Dimension + j];
+                    if (inputChr != EmptyTile)
                     {
-                        if (inputChr < minValue
-                        || inputChr > minValue + dimension - 1)
+                        if (inputChr < MinValue
+                        || inputChr > MinValue + Dimension - 1)
                             throw new WrongBoardInputException("Input contains invalid characters in relation " +
                                 "to the inputs dimensions and minimun value .");
-                        if (!isSafe(i, j, input[i * dimension + j]))
+                        if (!IsSafe(i, j, input[i * Dimension + j]))
                             throw new BoardUnsolvableException();
-                        tiles[i, j] = new BoardTile(inputChr, minValue, dimension);
+                        tiles[i, j] = new BoardTile(inputChr, this);
                     }
                 }
         }
-        public BoardTile getTile(int row, int col)
+        public BoardTile GetTile(int row, int col)
         {
             return tiles[row, col];
         }
-        public bool isSafe(int row, int col,
+        public bool IsSafe(int row, int col,
                     char value)
         {
 
-            for (int x = 0; x < dimension; x++)
-                if (tiles[row, x].value == value)
+            for (int x = 0; x < Dimension; x++)
+                if (tiles[row, x].Value == value)
                     return false;
 
-            for (int x = 0; x < dimension; x++)
-                if (tiles[x, col].value == value)
+            for (int x = 0; x < Dimension; x++)
+                if (tiles[x, col].Value == value)
                     return false;
 
 
-            int subSquareStartRow = (int)(row / subSquareDimension) * subSquareDimension;
-            int subSquareStartCol = (int)(col / subSquareDimension) * subSquareDimension;
+            int subSquareStartRow = (int)(row / SubSquareDimension) * SubSquareDimension;
+            int subSquareStartCol = (int)(col / SubSquareDimension) * SubSquareDimension;
 
-            for (int i = subSquareStartRow; i < subSquareStartRow + subSquareDimension; i++)
-                for (int j = subSquareStartCol; j < subSquareStartCol + subSquareDimension; j++)
-                    if (tiles[i , j ].value == value)
+            for (int i = subSquareStartRow; i < subSquareStartRow + SubSquareDimension; i++)
+                for (int j = subSquareStartCol; j < subSquareStartCol + SubSquareDimension; j++)
+                    if (tiles[i , j ].Value == value)
                         return false;
 
             return true;

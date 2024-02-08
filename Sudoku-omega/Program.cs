@@ -16,41 +16,52 @@ namespace Sudoku_omega
         static void Main(string[] args)
         {
             bool keepSolving = true;
+            IOHandler handler = new CLIIOHandler(); //can change construction here if a different input handler is needed
+            char minValue;
+            string puzzleString;
+            string solution;
             while (keepSolving)
             {
-                Console.WriteLine("Enter the minimum value (char) for the Sudoku puzzle:");
-                char minValue = Console.ReadKey().KeyChar;
-                Console.WriteLine(); 
-                Console.WriteLine("Enter the Sudoku puzzle as a string (use '0' for empty cells):");
-                string puzzleString = Console.ReadLine();
+                handler.WriteLine("Enter the minimum value (char) for the Sudoku puzzle:");
+                minValue = handler.ReadChar();
+                handler.WriteLine(""); 
+                handler.WriteLine("Enter the Sudoku puzzle as a string (use '0' for empty cells):");
+                puzzleString = handler.ReadLine();
                 try
                 {
+                    if (puzzleString.Length == 0)
+                        throw new WrongBoardInputException("no input");
                     Stopwatch watch = new Stopwatch();
                     watch.Start();
-                    Iboard board = new MatrixBoard(puzzleString, minValue);
-                    board.buildSudokuBoard(puzzleString);
-                    Isolver solver = new BackTrackingSolver(board);
-                    solver.solve();
+                    //can change construction here for a different board representation
+                    Iboard board = new MatrixBoard(puzzleString.Length, minValue); 
+                    board.BuildSudokuBoard(puzzleString);
                     watch.Stop();
-                    Console.WriteLine(watch.ElapsedMilliseconds);
-                    Console.WriteLine("Sudoku solved successfully.");
+                    handler.WriteLine("build :"+watch.ElapsedMilliseconds);
+                    // can change construction here for different solving method 
+                    Isolver solver = new BackTrackingSolver(board);
+                    watch.Restart();
+                    solution = solver.Solve();
+                    watch.Stop();
+                   handler.WriteLine(watch.ElapsedMilliseconds);
+                    handler.WriteLine("Sudoku solved successfully.");
                 }
                 catch (BoardUnsolvableException e)
                 {
-                    Console.WriteLine($"{e.GetType().Name}: {e.Message}");
+                    handler.WriteLine($"{e.GetType().Name}: {e.Message}");
                 }
                 catch (WrongBoardInputException e)
                 {
-                    Console.WriteLine($"{e.GetType().Name}: {e.Message}");
+                    handler.WriteLine($"{e.GetType().Name}: {e.Message}");
                 }
 
-                Console.WriteLine("Do you want to solve another Sudoku puzzle? press Y , press any other key to exit");
-                char response = Console.ReadKey().KeyChar;
-                Console.WriteLine(); 
+                handler.WriteLine("Do you want to solve another Sudoku puzzle? press Y , press any other key to exit");
+                char response = handler.ReadChar();
+                handler.WriteLine(""); 
 
                 if (response != 'Y' && response != 'y')
                 {
-                    Console.WriteLine("Goodbye!");
+                    handler.WriteLine("Goodbye!");
                     keepSolving = false; 
                 }
             }

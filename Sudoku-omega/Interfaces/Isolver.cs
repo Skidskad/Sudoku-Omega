@@ -8,7 +8,12 @@ namespace Sudoku_omega.Interfaces
 {
     internal interface Isolver
     {
-        Iboard board { get; set; }
-        void solve();
+        /// <summary>
+        /// interface for a class representing an object capable of solving a sudoku board
+        /// can be implemented multiple times with different algorythms
+        /// </summary>
+
+        Iboard Board { get; set; }
+        String Solve();
     }
 }

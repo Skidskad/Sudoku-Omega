@@ -10,114 +10,140 @@ namespace Sudoku_omega.Solvers
 {
     internal class BackTrackingSolver : Isolver
     {
-        public Iboard board { get; set; }
-
+        public Iboard Board { get; set; }
         public BackTrackingSolver(Iboard board)
         {
-            this.board = board;
-            for (int i = 0; i < board.dimension; i++)
-                for (int j = 0; j < board.dimension; j++)
+            this.Board = board;
+            for (int i = 0; i < board.Dimension; i++)
+                for (int j = 0; j < board.Dimension; j++)
                 {
-                    if (this.board.getTile(i, j).value != board.emptyTile)
+                    if (this.Board.GetTile(i, j).Value != board.EmptyTile)
                     {
-                        updatePossibleValues(i, j, 0);
+                        UpdatePossibleValues(i, j, 0);
                     }
                 }
         }
 
-        private void updatePossibleValues(int row, int col, int presenceIndicator)
+        private void UpdatePossibleValues(int row, int col, int presenceIndicator)
         {
-            int subSquareStartRow = (int)(row / board.subSquareDimension) * board.subSquareDimension;
-            int subSquareStartCol = (int)(col / board.subSquareDimension) * board.subSquareDimension;
-            char updatedValue = board.getTile(row, col).value;
-            char tileValue;
-            // go over the tiles subSquare and remove non '0' values found from the tile possibleValues
+            int subSquareStartRow = (int)(row / Board.SubSquareDimension) * Board.SubSquareDimension;
+            int subSquareStartCol = (int)(col / Board.SubSquareDimension) * Board.SubSquareDimension;
+            char updatedValue = Board.GetTile(row, col).Value;
+            BoardTile tile;
 
-            for (int i = subSquareStartRow; i < subSquareStartRow + board.subSquareDimension; i++)
+            for (int i = subSquareStartRow; i < subSquareStartRow + Board.SubSquareDimension; i++)
             {
-                for (int j = subSquareStartCol; j < subSquareStartCol + board.subSquareDimension; j++)
+                for (int j = subSquareStartCol; j < subSquareStartCol + Board.SubSquareDimension; j++)
                 {
-                    tileValue = board.getTile(i, j).value;
-                    if (tileValue == board.emptyTile)
+                    tile = Board.GetTile(i, j);
+                    if (tile.Value == Board.EmptyTile)
                     {
-                        board.getTile(i, j).possibleValues[updatedValue] = presenceIndicator;
+                        Board.GetTile(i, j).PossibleValues[updatedValue] = presenceIndicator;
                     }
                 }
             }
-            // go over the entire row and remove non '0' values found from the tile possibleValues
-            for (int j = 0; j < board.dimension; j++)
+            for (int j = 0; j < Board.Dimension; j++)
             {
-                tileValue = board.getTile(row, j).value;
-                if (tileValue == board.emptyTile)
+                tile = Board.GetTile(row, j);
+                if (tile.Value == Board.EmptyTile)
                 {
-                    board.getTile(row, j).possibleValues[updatedValue] = presenceIndicator;
+                    Board.GetTile(row, j).PossibleValues[updatedValue] = presenceIndicator;
                 }
             }
 
-            // Go over the entire column and remove non '0' values found from the tile possibleValues
-            for (int i = 0; i < board.dimension; i++)
+            for (int i = 0; i < Board.Dimension; i++)
             {
-                tileValue = board.getTile(i, col).value;
-                if (tileValue == board.emptyTile)
+                tile = Board.GetTile(i, col);
+                if (tile.Value == Board.EmptyTile)
                 {
-                    board.getTile(i, col).possibleValues[updatedValue] = presenceIndicator;
+                    Board.GetTile(i, col).PossibleValues[updatedValue] = presenceIndicator;
                 }
             }
 
         }
 
-        public void solve()
+        public String Solve()
         {
-            if (solveSudokuReq(0, 0))
+            if (SolveSudokuReq(FindLeastPossibleValues())) 
             {
                 print();
+                return ConvertMatrixToString();
             }
             else
                 throw new BoardUnsolvableException();
         }
 
-        private bool solveSudokuReq(int row,
-                         int col)
+        private bool SolveSudokuReq((int ,int )location)
         {
-
-            if (row == board.dimension - 1 && col == board.dimension)
+            if (location.Item1 == -1 && location.Item2 == -1)
                 return true;
-
-            if (col == board.dimension)
+            BoardTile tile = Board.GetTile(location.Item1, location.Item2);
+            foreach (KeyValuePair<char, int> kvp in Board.GetTile(location.Item1, location.Item2).PossibleValues)
             {
-                row++;
-                col = 0;
-            }
-
-            if (board.getTile(row, col).value != board.emptyTile)
-                return solveSudokuReq(row, col + 1);
-
-            foreach (KeyValuePair<char, int> kvp in board.getTile(row, col).possibleValues)
-            {
-                char character = kvp.Key;
-                int presence = kvp.Value;
-                if (presence == 1)
+                if (kvp.Value == 1)
                 {
-                    if (board.isSafe(row, col, character))
+                    if (Board.IsSafe(location.Item1, location.Item2, kvp.Key))
                     {
-                        board.getTile(row, col).value = character;
-                        if (solveSudokuReq(row, col + 1))
+                        tile.Value = kvp.Key;
+                        UpdatePossibleValues(location.Item1, location.Item2,0);
+                        if (SolveSudokuReq(FindLeastPossibleValues()))
                             return true;
-                        board.getTile(row, col).value = board.emptyTile;
+                        UpdatePossibleValues(location.Item1, location.Item2, 1);
+                        tile.Value = Board.EmptyTile;
                     }
                 }
             }
             return false;
         }
 
+        public (int, int) FindLeastPossibleValues()
+        {
+            int minPossibleValues = int.MaxValue;
+            int possibleValuesCount;
+            (int, int) location = (-1, -1); 
+            BoardTile tile;
+            for (int i = 0; i < Board.Dimension; i++)
+            {
+                for (int j = 0; j < Board.Dimension; j++)
+                {
+                    tile=Board.GetTile(i, j);
+                    if(tile.Value == Board.EmptyTile)
+                    {
+                        possibleValuesCount = tile.PossibleValues.Count(pv => pv.Value == 1);
+                        if (possibleValuesCount < minPossibleValues)
+                        {
+                            minPossibleValues = possibleValuesCount;
+                            location = (i, j);
+                        }
+                    }
+                }
+            }
+
+            return location; 
+        }
+
         private void print()
         {
-            for (int i = 0; i < board.dimension; i++)
+            for (int i = 0; i < Board.Dimension; i++)
             {
-                for (int j = 0; j < board.dimension; j++)
-                    Console.Write(board.getTile(i, j).value + " ");
+                for (int j = 0; j < Board.Dimension; j++)
+                    Console.Write(Board.GetTile(i, j).Value + " ");
                 Console.WriteLine();
             }
+        }
+        public string ConvertMatrixToString()
+        {
+            var result = new StringBuilder();
+
+            for (int i = 0; i < Board.Dimension; i++) 
+            {
+                for (int j = 0; j < Board.Dimension; j++) 
+                {
+                    result.Append(Board.GetTile(i, j).Value);
+                }
+            }
+
+            return result.ToString();
         }
     }
 }
