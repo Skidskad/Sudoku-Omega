@@ -23,3 +23,9 @@ it (atleast unknown to me) and not valid board inputs are returning an exception
 I also inted to make the reqursive iteration loop go to the tile with least possible values each time instead of starting at the beginning , but that will come 
 after i manage to fix my current issue , after this main algorythm is done i will go ahead to making the program interface based and hopefully finish the 
 assignment.
+
+* day 3 - finished the stracture of the project , project is mainly interface based and files are seperated to folders
+  only thing left for me is to make the algorytm better and better , i currently believe i fixed the updating problem in the recursive loop
+  the solving process is faster however not enough , i also made it so the loop would always look for the tile with the least possible values each
+  time instead of running from top to down , after this change a problem came up and the 16x16 board isnt solving for me anymore , my main goal now
+  is to find the issue here and then continue to improve the algo from there by adding more and more actual logical sudoku strategies to the loop .
