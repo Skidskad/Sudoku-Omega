@@ -8,6 +8,9 @@ namespace Sudoku_omega.CustomExceptions
 {
     internal class BoardUnsolvableException : Exception
     {
-        public BoardUnsolvableException(string message) : base(message) { }
+        /// <summary>
+        /// exception indicating the input represents an unsolveable sudoku board
+        /// </summary>
+        public BoardUnsolvableException() : base("board is unsolvable") { }
     }
 }

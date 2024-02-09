@@ -8,6 +8,10 @@ namespace Sudoku_omega.CustomExceptions
 {
     internal class WrongBoardInputException : Exception
     {
+        /// <summary>
+        /// exception indicating the input for creating a board was invalid
+        /// </summary>
+        /// <param name="message"> informative message on why the input is wrong </param>
         public WrongBoardInputException(string message) : base(message) { }
     }
 }
