@@ -30,6 +30,15 @@ namespace Sudoku_omega.Solvers
             int subSquareStartCol = (int)(col / Board.SubSquareDimension) * Board.SubSquareDimension;
             char updatedValue = Board.GetTile(row, col).Value;
             BoardTile tile;
+            Action<HashSet<char>, char> updateOperation;
+            if (presenceIndicator == 0)
+            {
+                updateOperation = (set, value) => set.Remove(value);
+            }
+            else
+            {
+                updateOperation = (set, value) => set.Add(value);
+            }
 
             for (int i = subSquareStartRow; i < subSquareStartRow + Board.SubSquareDimension; i++)
             {
@@ -38,7 +47,7 @@ namespace Sudoku_omega.Solvers
                     tile = Board.GetTile(i, j);
                     if (tile.Value == Board.EmptyTile)
                     {
-                        Board.GetTile(i, j).PossibleValues[updatedValue] = presenceIndicator;
+                        updateOperation(tile.PossibleValues, updatedValue);
                     }
                 }
             }
@@ -47,7 +56,7 @@ namespace Sudoku_omega.Solvers
                 tile = Board.GetTile(row, j);
                 if (tile.Value == Board.EmptyTile)
                 {
-                    Board.GetTile(row, j).PossibleValues[updatedValue] = presenceIndicator;
+                    updateOperation(tile.PossibleValues, updatedValue);
                 }
             }
 
@@ -56,7 +65,7 @@ namespace Sudoku_omega.Solvers
                 tile = Board.GetTile(i, col);
                 if (tile.Value == Board.EmptyTile)
                 {
-                    Board.GetTile(i, col).PossibleValues[updatedValue] = presenceIndicator;
+                    updateOperation(tile.PossibleValues, updatedValue);
                 }
             }
 
@@ -64,34 +73,30 @@ namespace Sudoku_omega.Solvers
 
         public String Solve()
         {
-            if (SolveSudokuReq(FindLeastPossibleValues())) 
+            if (SolveSudokuReq(FindLeastPossibleValues()))
             {
-                print();
                 return ConvertMatrixToString();
             }
             else
                 throw new BoardUnsolvableException();
         }
 
-        private bool SolveSudokuReq((int ,int )location)
+        private bool SolveSudokuReq((int, int) location)
         {
             if (location.Item1 == -1 && location.Item2 == -1)
                 return true;
             BoardTile tile = Board.GetTile(location.Item1, location.Item2);
-            foreach (KeyValuePair<char, int> kvp in Board.GetTile(location.Item1, location.Item2).PossibleValues)
+            foreach (char value in tile.PossibleValues)
             {
-                if (kvp.Value == 1)
-                {
-                    if (Board.IsSafe(location.Item1, location.Item2, kvp.Key))
+                    if (Board.IsSafe(location.Item1, location.Item2, value))
                     {
-                        tile.Value = kvp.Key;
-                        UpdatePossibleValues(location.Item1, location.Item2,0);
+                        tile.Value = value;
+                        UpdatePossibleValues(location.Item1, location.Item2, 0);
                         if (SolveSudokuReq(FindLeastPossibleValues()))
                             return true;
                         UpdatePossibleValues(location.Item1, location.Item2, 1);
                         tile.Value = Board.EmptyTile;
                     }
-                }
             }
             return false;
         }
@@ -100,16 +105,16 @@ namespace Sudoku_omega.Solvers
         {
             int minPossibleValues = int.MaxValue;
             int possibleValuesCount;
-            (int, int) location = (-1, -1); 
+            (int, int) location = (-1, -1);
             BoardTile tile;
             for (int i = 0; i < Board.Dimension; i++)
             {
                 for (int j = 0; j < Board.Dimension; j++)
                 {
-                    tile=Board.GetTile(i, j);
-                    if(tile.Value == Board.EmptyTile)
+                    tile = Board.GetTile(i, j);
+                    if (tile.Value == Board.EmptyTile)
                     {
-                        possibleValuesCount = tile.PossibleValues.Count(pv => pv.Value == 1);
+                        possibleValuesCount = tile.PossibleValues.Count;
                         if (possibleValuesCount < minPossibleValues)
                         {
                             minPossibleValues = possibleValuesCount;
@@ -119,25 +124,27 @@ namespace Sudoku_omega.Solvers
                 }
             }
 
-            return location; 
+            return location;
         }
 
-        private void print()
+        private String toString()
         {
+            var boardPrint = new StringBuilder();
             for (int i = 0; i < Board.Dimension; i++)
             {
                 for (int j = 0; j < Board.Dimension; j++)
-                    Console.Write(Board.GetTile(i, j).Value + " ");
-                Console.WriteLine();
+                    boardPrint.Append(Board.GetTile(i, j).Value+" ");
+                boardPrint.Append('\n');    
             }
+            return boardPrint.ToString();
         }
         public string ConvertMatrixToString()
         {
             var result = new StringBuilder();
 
-            for (int i = 0; i < Board.Dimension; i++) 
+            for (int i = 0; i < Board.Dimension; i++)
             {
-                for (int j = 0; j < Board.Dimension; j++) 
+                for (int j = 0; j < Board.Dimension; j++)
                 {
                     result.Append(Board.GetTile(i, j).Value);
                 }

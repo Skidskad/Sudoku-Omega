@@ -12,3 +12,4 @@ C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\refint\Su
 C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.pdb
 C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\Sudoku-omega.genruntimeconfig.cache
 C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\obj\Debug\net7.0\ref\Sudoku-omega.dll
+C:\Users\yoni2\source\repos\Sudoku-omega\Sudoku-omega\bin\Debug\net7.0\Files\Input.txt

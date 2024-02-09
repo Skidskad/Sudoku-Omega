@@ -14,7 +14,6 @@ namespace Sudoku_omega
         /// </summary>
         public char ReadChar()
         {
-            Console.Write("Enter a character: ");
             return Console.ReadKey().KeyChar; 
         }
 

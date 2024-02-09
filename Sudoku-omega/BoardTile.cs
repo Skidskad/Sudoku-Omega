@@ -8,13 +8,13 @@ using Sudoku_omega.Interfaces;
 
 namespace Sudoku_omega
 {
-    internal class BoardTile : ICloneable
+    internal class BoardTile
     {
         // object represents a tile in a soduko board
         // it contains its current value and a dictionary of the possible values 
         // it can logically have according to the given board
         public char Value { get; set; }
-        public Dictionary<char, int> PossibleValues { get; set; }
+        public HashSet<char> PossibleValues { get; set; }
 
         public Iboard board {get; set;}
 
@@ -22,20 +22,12 @@ namespace Sudoku_omega
         {
             this.Value = value;
             this.board = board;
-            PossibleValues = new Dictionary<char, int>();
+            PossibleValues = new HashSet<char>();
             char lastValue = (char)(board.MinValue + board.Dimension - 1);
             for (char c = board.MinValue; c <= lastValue; c++)
             {
-                PossibleValues.Add(c, 1);
+                PossibleValues.Add(c);
             }
-        }
-
-        public object Clone()
-        {
-            BoardTile clone = new BoardTile(this.Value,board);
-            clone.PossibleValues = new Dictionary<char, int>(this.PossibleValues);
-
-            return clone;
         }
     }
 }

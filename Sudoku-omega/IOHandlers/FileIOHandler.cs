@@ -15,15 +15,12 @@ namespace Sudoku_omega.IOHandlers
 
         private StreamReader reader;
         private StreamWriter writer;
-        private string inputFilePath;
-        private string outputFilePath;
 
         public FileIOHandler(string inputFilePath, string outputFilePath)
         {
-            this.inputFilePath = inputFilePath;
-            this.outputFilePath = outputFilePath;
             this.reader = new StreamReader(inputFilePath);
-            this.writer = new StreamWriter(outputFilePath, true); 
+            this.writer = new StreamWriter(outputFilePath);
+            writer.NewLine = "\n";
         }
 
         public char ReadChar()
@@ -56,9 +53,9 @@ namespace Sudoku_omega.IOHandlers
         {
             foreach (var item in data)
             {
-                writer.WriteLine(data);
+                writer.WriteLine(item);
             }
-            writer.Flush(); 
+            writer.Flush();
         }
 
         public void Close()

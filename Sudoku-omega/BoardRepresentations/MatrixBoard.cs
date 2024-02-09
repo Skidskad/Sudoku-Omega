@@ -24,7 +24,6 @@ namespace Sudoku_omega.BoardRepresentations
 
         public MatrixBoard(int inputLength, char minValue)
         {
-            // add check for enough ascci characters , in relation to dimension and minValue
             double sqrt = Math.Sqrt(inputLength);
             if (sqrt % 1 != 0)
                 throw new WrongBoardInputException("Input length does not form a square board.");
@@ -92,6 +91,18 @@ namespace Sudoku_omega.BoardRepresentations
                         return false;
 
             return true;
+        }
+        public override String ToString()
+        {
+            var boardPrint = new StringBuilder();
+            for (int i = 0; i < Dimension; i++)
+            {
+                for (int j = 0; j < Dimension; j++)
+                    boardPrint.Append(tiles[i, j].Value + " ");
+                if (i < Dimension - 1)
+                    boardPrint.Append('\n');
+            }
+            return boardPrint.ToString();
         }
     }
 }

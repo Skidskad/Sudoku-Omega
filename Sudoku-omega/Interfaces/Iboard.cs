@@ -28,5 +28,6 @@ namespace Sudoku_omega.Interfaces
         void BuildSudokuBoard(string input);
         bool IsSafe(int row, int col,
                     char value);
+        String ToString();
     }
 }
