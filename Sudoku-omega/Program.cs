@@ -97,7 +97,7 @@ namespace Sudoku_omega
                     watch.Restart();
                     solution = solver.Solve();
                     watch.Stop();
-                    Console.WriteLine(watch.ElapsedMilliseconds);
+                    Console.WriteLine("Solving time :"+watch.ElapsedMilliseconds);
                     handler.WriteLine("Sudoku solved successfully.");
                     handler.WriteLine("Solution in string : " + solution);
                     handler.WriteLine("solution in board format : \n" + board.ToString());

@@ -26,8 +26,6 @@ namespace Sudoku_omega.Interfaces
         int SubSquareDimension { get; set; }
         BoardTile GetTile(int row, int col);
         void BuildSudokuBoard(string input);
-        bool IsSafe(int row, int col,
-                    char value);
         String ToString();
     }
 }

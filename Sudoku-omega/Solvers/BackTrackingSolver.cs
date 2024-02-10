@@ -19,60 +19,170 @@ namespace Sudoku_omega.Solvers
                 {
                     if (this.Board.GetTile(i, j).Value != board.EmptyTile)
                     {
-                        UpdatePossibleValues(i, j, 0);
+                        RemovePossibleValues(i, j);
                     }
                 }
         }
-
-        private void UpdatePossibleValues(int row, int col, int presenceIndicator)
+        private List<(int, int)> RemovePossibleValues(int row, int col)
         {
             int subSquareStartRow = (int)(row / Board.SubSquareDimension) * Board.SubSquareDimension;
             int subSquareStartCol = (int)(col / Board.SubSquareDimension) * Board.SubSquareDimension;
             char updatedValue = Board.GetTile(row, col).Value;
+            List<(int ,int)> posRemoved= new List<(int ,int)>();    
             BoardTile tile;
-            Action<HashSet<char>, char> updateOperation;
-            if (presenceIndicator == 0)
-            {
-                updateOperation = (set, value) => set.Remove(value);
-            }
-            else
-            {
-                updateOperation = (set, value) => set.Add(value);
-            }
-
             for (int i = subSquareStartRow; i < subSquareStartRow + Board.SubSquareDimension; i++)
             {
                 for (int j = subSquareStartCol; j < subSquareStartCol + Board.SubSquareDimension; j++)
                 {
                     tile = Board.GetTile(i, j);
-                    if (tile.Value == Board.EmptyTile)
+                    if (tile.Value == Board.EmptyTile && tile.PossibleValues.Contains(updatedValue))
                     {
-                        updateOperation(tile.PossibleValues, updatedValue);
+                        tile.PossibleValues.Remove(updatedValue);
+                        posRemoved.Add((i, j));
                     }
                 }
             }
             for (int j = 0; j < Board.Dimension; j++)
             {
                 tile = Board.GetTile(row, j);
-                if (tile.Value == Board.EmptyTile)
+                if (tile.Value == Board.EmptyTile && tile.PossibleValues.Contains(updatedValue))
                 {
-                    updateOperation(tile.PossibleValues, updatedValue);
+                    tile.PossibleValues.Remove(updatedValue);
+                    posRemoved.Add((row, j));
                 }
             }
 
             for (int i = 0; i < Board.Dimension; i++)
             {
                 tile = Board.GetTile(i, col);
-                if (tile.Value == Board.EmptyTile)
+                if (tile.Value == Board.EmptyTile && tile.PossibleValues.Contains(updatedValue))
                 {
-                    updateOperation(tile.PossibleValues, updatedValue);
+                    tile.PossibleValues.Remove(updatedValue);
+                    posRemoved.Add((i, col));
                 }
             }
-
+            return posRemoved;
         }
 
+        private void RetrieveRemovedValues(List<(int, int)> posRemoved , char updatedValue)
+        {
+            BoardTile tile;
+            foreach ((int row, int col) in posRemoved)
+            {
+                tile = Board.GetTile(row, col);
+                tile.PossibleValues.Add(updatedValue);
+            }
+        }
+
+        private void CheckSingles()
+        {
+            BoardTile tile;
+            (int, int) location = FindLeastPossibleValues();
+            while (location.Item1!= -1)
+            {
+                tile = Board.GetTile(location.Item1, location.Item2);
+                if (tile.PossibleValues.Count == 1)
+                {
+                    tile.Value = tile.PossibleValues.First();
+                    RemovePossibleValues(location.Item1, location.Item2);
+                    location = FindLeastPossibleValues();
+                }
+                else
+                    location.Item1 = -1;
+            }
+        }
+
+        private void CheckNakedPairs()
+        {
+            CheckRows();
+            CheckCols();
+        }
+
+        // helper methods for CheckNakedPairs
+        private void CheckRows()
+        {
+            for (int row = 0; row < Board.Dimension; row++)
+            {
+
+                Dictionary<(char, char), List<(int, int)>> pairsLocations = new Dictionary<(char, char), List<(int, int)>>();
+
+                for (int col = 0; col < Board.Dimension; col++)
+                {
+                    if (Board.GetTile(row, col).Value == Board.EmptyTile && Board.GetTile(row, col).PossibleValues.Count == 2)
+                    {
+                        var possibleValues = Board.GetTile(row, col).PossibleValues.OrderBy(v => v).ToList();
+                        var pair = (possibleValues.ElementAt(0), possibleValues.ElementAt(1));
+                        if (!pairsLocations.ContainsKey(pair))
+                        {
+                            pairsLocations[pair] = new List<(int, int)>();
+                        }
+                        pairsLocations[pair].Add((row, col));
+                    }
+                }
+
+                foreach (var pair in pairsLocations)
+                {
+                    if (pair.Value.Count == 2)
+                    {
+                        for (int col = 0; col < Board.Dimension; col++)
+                        {
+                            if (!pair.Value.Contains((row, col)))
+                            {
+                                Board.GetTile(row, col).PossibleValues.Remove(pair.Key.Item1);
+                                Board.GetTile(row, col).PossibleValues.Remove(pair.Key.Item2);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private void CheckCols()
+        {
+            for (int col = 0; col < Board.Dimension; col++)
+            {
+
+                Dictionary<(char, char), List<(int, int)>> pairsLocations = new Dictionary<(char, char), List<(int, int)>>();
+
+                for (int row = 0; row < Board.Dimension; row++)
+                {
+                    if (Board.GetTile(row, col).Value == Board.EmptyTile && Board.GetTile(row, col).PossibleValues.Count == 2)
+                    {
+                        var possibleValues = Board.GetTile(row, col).PossibleValues.OrderBy(v => v).ToList();
+                        var pair = (possibleValues.ElementAt(0), possibleValues.ElementAt(1));
+                        if (!pairsLocations.ContainsKey(pair))
+                        {
+                            pairsLocations[pair] = new List<(int, int)>();
+                        }
+                        pairsLocations[pair].Add((row, col));
+                    }
+                }
+
+                foreach (var pair in pairsLocations)
+                {
+                    if (pair.Value.Count == 2)
+                    {
+                        for (int row = 0; row < Board.Dimension; row++)
+                        {
+                            if (!pair.Value.Contains((row, col)))
+                            {
+                                Board.GetTile(row, col).PossibleValues.Remove(pair.Key.Item1);
+                                Board.GetTile(row, col).PossibleValues.Remove(pair.Key.Item2);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        private void CheckBlocks()
+        {
+
+        }
         public String Solve()
         {
+            CheckSingles();
+            CheckNakedPairs();
             if (SolveSudokuReq(FindLeastPossibleValues()))
             {
                 return ConvertMatrixToString();
@@ -88,15 +198,12 @@ namespace Sudoku_omega.Solvers
             BoardTile tile = Board.GetTile(location.Item1, location.Item2);
             foreach (char value in tile.PossibleValues)
             {
-                    if (Board.IsSafe(location.Item1, location.Item2, value))
-                    {
-                        tile.Value = value;
-                        UpdatePossibleValues(location.Item1, location.Item2, 0);
-                        if (SolveSudokuReq(FindLeastPossibleValues()))
-                            return true;
-                        UpdatePossibleValues(location.Item1, location.Item2, 1);
-                        tile.Value = Board.EmptyTile;
-                    }
+                    tile.Value = value;
+                    List<(int , int)>posRemoved = RemovePossibleValues(location.Item1, location.Item2);
+                    if (SolveSudokuReq(FindLeastPossibleValues()))
+                        return true;
+                    RetrieveRemovedValues(posRemoved, value);
+                    tile.Value = Board.EmptyTile;
             }
             return false;
         }
@@ -126,15 +233,14 @@ namespace Sudoku_omega.Solvers
 
             return location;
         }
-
         private String toString()
         {
             var boardPrint = new StringBuilder();
             for (int i = 0; i < Board.Dimension; i++)
             {
                 for (int j = 0; j < Board.Dimension; j++)
-                    boardPrint.Append(Board.GetTile(i, j).Value+" ");
-                boardPrint.Append('\n');    
+                    boardPrint.Append(Board.GetTile(i, j).Value + " ");
+                boardPrint.Append('\n');
             }
             return boardPrint.ToString();
         }

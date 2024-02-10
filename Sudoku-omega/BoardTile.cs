@@ -8,7 +8,7 @@ using Sudoku_omega.Interfaces;
 
 namespace Sudoku_omega
 {
-    internal class BoardTile
+    internal class BoardTile  
     {
         // object represents a tile in a soduko board
         // it contains its current value and a dictionary of the possible values 
@@ -16,12 +16,10 @@ namespace Sudoku_omega
         public char Value { get; set; }
         public HashSet<char> PossibleValues { get; set; }
 
-        public Iboard board {get; set;}
 
         public BoardTile(char value, Iboard board)
         {
             this.Value = value;
-            this.board = board;
             PossibleValues = new HashSet<char>();
             char lastValue = (char)(board.MinValue + board.Dimension - 1);
             for (char c = board.MinValue; c <= lastValue; c++)
@@ -29,5 +27,6 @@ namespace Sudoku_omega
                 PossibleValues.Add(c);
             }
         }
+
     }
 }

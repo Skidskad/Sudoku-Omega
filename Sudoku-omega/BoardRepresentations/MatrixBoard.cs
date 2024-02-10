@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.BoardRepresentations
 {
-    internal class MatrixBoard : Iboard
+    internal class MatrixBoard : Iboard 
     {
         // a generic board object for representing a sudoku board
         // board is represented by a 2d matrix
@@ -87,7 +87,7 @@ namespace Sudoku_omega.BoardRepresentations
 
             for (int i = subSquareStartRow; i < subSquareStartRow + SubSquareDimension; i++)
                 for (int j = subSquareStartCol; j < subSquareStartCol + SubSquareDimension; j++)
-                    if (tiles[i , j ].Value == value)
+                    if (tiles[i, j].Value == value)
                         return false;
 
             return true;
@@ -105,4 +105,7 @@ namespace Sudoku_omega.BoardRepresentations
             return boardPrint.ToString();
         }
     }
+
+
+
 }
