@@ -28,3 +28,12 @@ log :
   the solving process is faster however not enough , i also made it so the loop would always look for the tile with the least possible values each
   time instead of running from top to down , after this change a problem came up and the 16x16 board isnt solving for me anymore , my main goal now
   is to find the issue here and then continue to improve the algo from there by adding more and more actual logical sudoku strategies to the loop .
+
+* day 4 - fixed the issue i was facing , apperantly it was in the updating method again..... , my though process was that each time I place a tile I update 
+all the possible values of the tiles that were affected by the change ( remove the updated value from the possiblitys of the tiles in the same row , col , block as
+the tile that i updated ) and then make a recusive call , if it returns false it means the value that was inserted was a mistake so i retrieve all the possibilitys i deleted
+from the affected tiles and return the tiles value to the 'emptyTile' value , the problem was that i did not differentiate between tiles that actually had the wrong updated as a possibility before
+i tried to remove it from his possibilitys ( I thought to myseld that the Remove method on the possibilitys set would do nothing anyway if the value isnt there ) , but then when i was retrieving
+the value to the affected tile's possibilitys I was also "returning" it to tiles that didnt have the value as a possibility in the first place , that made my program crash / solve the board very very slow ,
+currently after fixing this issue my plan managed to solve a 16x16 board in about 10 milisecs or even down to 2 milisecs sometimes , my main goal now is to keep optimizing the solving process and add
+more and more game logic method to remove possibilitys and shorted the search of the recursive algo , then hopefully be ably to solve a 25x25 in less then a sec as well .
