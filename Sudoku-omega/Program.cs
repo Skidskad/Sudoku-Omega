@@ -18,6 +18,7 @@ namespace Sudoku_omega
         {
             bool keepSolving = true;
             bool startMenu = true;
+            int boardCnt = 0;
             char minValue='1';
             IOHandler handler = new CLIIOHandler();
             string puzzleString="";
@@ -61,12 +62,13 @@ namespace Sudoku_omega
             }
             while (keepSolving)
             {
+                boardCnt++;
                 if (handler is CLIIOHandler)
                 {
                     handler.WriteLine("Enter the minimum value (char) for the Sudoku puzzle:");
                     minValue = handler.ReadChar();
                     handler.WriteLine("");
-                    handler.WriteLine("Enter the Sudoku puzzle as a string (use '0' for empty cells):");
+                    handler.WriteLine("Enter the Sudoku puzzle as a string :");
                     puzzleString = handler.ReadLine();
                 }
                 else
@@ -74,12 +76,19 @@ namespace Sudoku_omega
                     try
                     {
                         minValue = handler.ReadChar();
-                        handler.ReadLine();
+                        if(handler.ReadLine()!="")
+                            throw new WrongInputFileFormatException();
                         puzzleString = handler.ReadLine();
                     }
                     catch(EndOfStreamException)
                     {
-                        handler.WriteLine("input file not formatted correctly .");
+                        handler.WriteLine("input file not formatted correctly.");
+                        return;
+                    }
+                    catch(WrongInputFileFormatException e)
+                    {
+                        handler.WriteLine($"sudoku {boardCnt} : {e.GetType().Name}: {e.Message}");
+                        return;
                     }
                 }
                 try
@@ -88,27 +97,28 @@ namespace Sudoku_omega
                         throw new WrongBoardInputException("no input");
                     Stopwatch watch = new Stopwatch();
                     watch.Start();
+                    // can change construction here for future different board representation
                     Iboard board = new MatrixBoard(puzzleString.Length, minValue);
                     board.BuildSudokuBoard(puzzleString);
                     watch.Stop();
                     Console.WriteLine("build :" + watch.ElapsedMilliseconds);
-                    // can change construction here for different solving method 
+                    // can change construction here for future different solving method 
                     Isolver solver = new BackTrackingSolver(board);
                     watch.Restart();
                     solution = solver.Solve();
                     watch.Stop();
                     Console.WriteLine("Solving time :"+watch.ElapsedMilliseconds);
-                    handler.WriteLine("Sudoku solved successfully.");
+                    handler.WriteLine("Sudoku " + boardCnt + " solved successfully.");
                     handler.WriteLine("Solution in string : " + solution);
-                    handler.WriteLine("solution in board format : \n" + board.ToString());
+                    handler.WriteLine("solution in board format : \n" + board.ToString()+"\n");
                 }
                 catch (BoardUnsolvableException e)
                 {
-                    handler.WriteLine($"{e.GetType().Name}: {e.Message}");
+                    handler.WriteLine($"sudoku {boardCnt} : {e.GetType().Name}: {e.Message}");
                 }
                 catch (WrongBoardInputException e)
                 {
-                    handler.WriteLine($"{e.GetType().Name}: {e.Message}");
+                    handler.WriteLine($"sudoku {boardCnt} : {e.GetType().Name}: {e.Message}");
                 }
                 if (handler is CLIIOHandler)
                 {
@@ -124,7 +134,7 @@ namespace Sudoku_omega
                     }
                     catch (EndOfStreamException)
                     {
-                        handler.WriteLine("input file not formatted correctly .");
+                        handler.WriteLine($"in sudoku {boardCnt} input file not formatted correctly.");
                     }
                 }
                 if (response is not 'Y' and not  'y')
