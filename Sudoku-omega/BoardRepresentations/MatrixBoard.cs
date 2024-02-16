@@ -8,13 +8,15 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.BoardRepresentations
 {
-    internal class MatrixBoard : Iboard 
+    internal class MatrixBoard : Iboard
     {
-        // a generic board object for representing a sudoku board
-        // board is represented by a 2d matrix
-        // size is customizable and is determined by length of input
-        // minimun filling value is also customizable (1 for defualt boards)
-        // rest of filling values are dictated by the dimensions of the board 
+        /// <summary>
+        /// a generic board object for representing a sudoku board
+        /// board is represented by a 2d matrix
+        /// size is customizable and is determined by length of input
+        /// minimun filling value is also customizable (1 for defualt boards)
+        /// rest of filling values are dictated by the dimensions of the board
+        /// </summary>
 
         public char EmptyTile { get; set; } = '0';
         public char MinValue { get; set; }
@@ -36,7 +38,7 @@ namespace Sudoku_omega.BoardRepresentations
             //checking if there are enough ascii values in the ascii table to represent the board
             if (Dimension > (127 - (int)MinValue + 1))
                 throw new WrongBoardInputException("not enough chars " +
-                    "availabe to create a board with MinValue : " + MinValue + 
+                    "availabe to create a board with MinValue : " + MinValue +
                     "\n and dimensions :" + Dimension + "*" + Dimension);
             SubSquareDimension = (int)Math.Sqrt(Dimension);
             tiles = new BoardTile[Dimension, Dimension];
@@ -64,6 +66,33 @@ namespace Sudoku_omega.BoardRepresentations
                         tiles[i, j] = new BoardTile(inputChr, this);
                     }
                 }
+            AddRelatives();
+        }
+        private void AddRelatives()
+        {
+            for (int i = 0; i < Dimension; i++)
+                for (int j = 0; j < Dimension; j++)
+                    AddRelativesForOne(i, j);
+        }
+        private void AddRelativesForOne(int row, int col)
+        {
+            int subSquareStartRow = (int)(row / SubSquareDimension) * SubSquareDimension;
+            int subSquareStartCol = (int)(col / SubSquareDimension) * SubSquareDimension;
+            BoardTile tile = tiles[row, col];
+            List<BoardTile> related = tile.RelatedTiles;
+            for (int i = subSquareStartRow; i < subSquareStartRow + SubSquareDimension; i++)
+                for (int j = subSquareStartCol; j < subSquareStartCol + SubSquareDimension; j++)
+                {
+                    if (!related.Contains(tiles[i, j]))
+                        related.Add(tiles[i, j]);
+                }
+            for (int j = 0; j < Dimension; j++)
+                if (!related.Contains(tiles[row, j]))
+                    related.Add(tiles[row, j]);
+            for (int i = 0; i < Dimension; i++)
+                if (!related.Contains(tiles[i, col]))
+                    related.Add(tiles[i, col]);
+            related.Remove(tile);
         }
         public BoardTile GetTile(int row, int col)
         {
@@ -92,7 +121,7 @@ namespace Sudoku_omega.BoardRepresentations
 
             return true;
         }
-        public override String ToString()
+        public override string ToString()
         {
             var boardPrint = new StringBuilder();
             for (int i = 0; i < Dimension; i++)
@@ -105,7 +134,4 @@ namespace Sudoku_omega.BoardRepresentations
             return boardPrint.ToString();
         }
     }
-
-
-
 }

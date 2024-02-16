@@ -19,10 +19,10 @@ namespace Sudoku_omega
             bool keepSolving = true;
             bool startMenu = true;
             int boardCnt = 0;
-            char minValue='1';
+            char minValue = '1';
             IOHandler handler = new CLIIOHandler();
-            string puzzleString="";
-            string solution="";
+            string puzzleString = "";
+            string solution = "";
             char response = '1';
             while (startMenu)
             {
@@ -39,7 +39,7 @@ namespace Sudoku_omega
                         "second line : the entire input for the board as a one line string \n" +
                         "third line : a single char 'y' or 'n' , 'n' for exiting and" +
                         " 'y' for continuing (repreat same format from before starting at the next line)\n" +
-                        " Continue ('c') , go back to menu ('b') ? , press any other character to exit");
+                        "Continue ('c') , go back to menu ('b') ? , press any other character to exit");
                     response = Console.ReadKey().KeyChar;
                     Console.WriteLine();
                     if (response == 'c')
@@ -76,16 +76,16 @@ namespace Sudoku_omega
                     try
                     {
                         minValue = handler.ReadChar();
-                        if(handler.ReadLine()!="")
+                        if (handler.ReadLine() != "")
                             throw new WrongInputFileFormatException();
                         puzzleString = handler.ReadLine();
                     }
-                    catch(EndOfStreamException)
+                    catch (EndOfStreamException)
                     {
                         handler.WriteLine("input file not formatted correctly.");
                         return;
                     }
-                    catch(WrongInputFileFormatException e)
+                    catch (WrongInputFileFormatException e)
                     {
                         handler.WriteLine($"sudoku {boardCnt} : {e.GetType().Name}: {e.Message}");
                         return;
@@ -96,21 +96,18 @@ namespace Sudoku_omega
                     if (puzzleString.Length == 0)
                         throw new WrongBoardInputException("no input");
                     Stopwatch watch = new Stopwatch();
-                    watch.Start();
                     // can change construction here for future different board representation
                     Iboard board = new MatrixBoard(puzzleString.Length, minValue);
                     board.BuildSudokuBoard(puzzleString);
-                    watch.Stop();
-                    Console.WriteLine("build :" + watch.ElapsedMilliseconds);
                     // can change construction here for future different solving method 
                     Isolver solver = new BackTrackingSolver(board);
-                    watch.Restart();
+                    watch.Start();
                     solution = solver.Solve();
                     watch.Stop();
-                    Console.WriteLine("Solving time :"+watch.ElapsedMilliseconds);
                     handler.WriteLine("Sudoku " + boardCnt + " solved successfully.");
+                    Console.WriteLine("Solving time :" + watch.ElapsedMilliseconds);
                     handler.WriteLine("Solution in string : " + solution);
-                    handler.WriteLine("solution in board format : \n" + board.ToString()+"\n");
+                    handler.WriteLine("solution in board format : \n" + board.ToString() + "\n");
                 }
                 catch (BoardUnsolvableException e)
                 {
@@ -137,7 +134,7 @@ namespace Sudoku_omega
                         handler.WriteLine($"in sudoku {boardCnt} input file not formatted correctly.");
                     }
                 }
-                if (response is not 'Y' and not  'y')
+                if (response is not 'Y' and not 'y')
                 {
                     handler.WriteLine("Goodbye!");
                     keepSolving = false;
