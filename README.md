@@ -23,6 +23,7 @@ log :
  I also inted to make the reqursive iteration loop go to the tile with least possible values each time instead of starting at the beginning , but that will come 
  after i manage to fix my current issue , after this main algorythm is done i will go ahead to making the program interface based and hopefully finish the 
  assignment.
+ 
 * day 3 - finished the stracture of the project , project is mainly interface based and files are seperated to folders
   only thing left for me is to make the algorytm better and better , i currently believe i fixed the updating problem in the recursive loop
   the solving process is faster however not enough , i also made it so the loop would always look for the tile with the least possible values each
@@ -37,3 +38,25 @@ i tried to remove it from his possibilitys ( I thought to myseld that the Remove
 the value to the affected tile's possibilitys I was also "returning" it to tiles that didnt have the value as a possibility in the first place , that made my program crash / solve the board very very slow ,
 currently after fixing this issue my plan managed to solve a 16x16 board in about 10 milisecs or even down to 2 milisecs sometimes , my main goal now is to keep optimizing the solving process and add
 more and more game logic method to remove possibilitys and shorted the search of the recursive algo , then hopefully be ably to solve a 25x25 in less then a sec as well .
+
+* day 5 - 6 : on day 5 I was on my last try of including advanced game strategies into the solving process Iv'e even had the methods themselves ready ( for naked singles and naked pairs ) but every try that I did
+  on including them ended up speeding up the solution of some boards while really slowing down the solution time of others , I also tought to myself that if I manage to include the search for singles and pairs inside
+  the updating method ( the method for updating possible values of related tiles on the board after inserting a new value into a tile ) then it will be complete as this method will run anyway each time a value is placed
+  so the worst that can happen is that the strategies will just not help at all and the solving time stays the same , however I did not succeed in doing this , I figured out that even If i find some singles or pairs
+  in the updating method , I will need to call the method inside itself to update the possibilitys of the relatives of the found singles and pairs , this would create a very problematic situation as I need to save all of
+  the changes I do in each tile that I do it for returning the board to its former state if I the solving method makes a mistake and has to backtrack , I figured this could be kinda solved if instead of returning the board to its
+  former state using a method I could have a Stack of board copys and just return to the former copy each backtrack , However some friends of mine who work with this approach encountered problems simillar to mine And I Would have to
+  change a big part of the algorythm for an implementation that might not help .
+  I noticed how in contrast of the implementation tries for advanced solving methods in my program , whenever I made a change to optimize the backtracking solution itself (which is only based by the simple rule system of sudoku )
+  all of the boards were solved faster with no mixed affects , I decided I will try to vastly improve the backtracking algo to the point where I dont see any possibly optimizations that can be added and see what I'll do from there
+  (if i try to implement the advanced solving methods again or not. ) , the main problem I had is that a 25x25 board with only 1 value in it would take ages to solve (0 or 2 values and above will be solved super fast ) , I tried
+  lots of different and random stuff to make the algorytm faster .
+  then I was chating with a friend on discord on this issue and we somehow came up with an idea with some logic to it but not very much but I though to myself that i might as well try it .
+  the idea was that instead of jumping to the tile with the least possibilitys each time , we jump to it once and then jump to the one with the least possibilitys out of his related tiles , the scanning and searching process for the
+  tile should be quicker and We though that it is logical as the solving process would kinda try to fill a certain region on the board before continuing to another , the logic is not complete in my mind as
+  we wont always be iterating over the tile with the least possibilitys and not even stay in the exact same region of the board each time but only kind of in the same region , however it worked , it somehow did
+  and the 25x25 board with only 1 value (asside from 0's ) would now solve in under 50 mil , some boards solutions were a little slowed by this optimization but not that much and overall all of them
+  were solved in under a second so i decided to keep it , I might try to make the logic more refined and maybe even make the solver better but hopefully im almost finished and will probably not include the
+  advanced solving methods I had no luck with unless I come up with a solution to include them in the existing methods and avoid double or even triple iteration over the board ..... :)
+  In day 6 I made some small changed to my main program code , not very significant or relevant to talk about , and I also preety much completed the documentation phase , now Im left with maybe refining the algo some more and the
+  unitest phase.
