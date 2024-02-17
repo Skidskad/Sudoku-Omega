@@ -11,7 +11,8 @@ namespace Sudoku_omega.BoardRepresentations
     internal class MatrixBoard : Iboard
     {
         /// <summary>
-        /// a generic board object for representing a sudoku board
+        /// a generic board object that implements the IBoard interface
+        /// for representing a sudoku board
         /// board is represented by a 2d matrix
         /// size is customizable and is determined by length of input
         /// minimun filling value is also customizable (1 for defualt boards)
@@ -24,6 +25,18 @@ namespace Sudoku_omega.BoardRepresentations
         public int Dimension { get; set; }
         public int SubSquareDimension { get; set; }
 
+        /// <summary>
+        /// constructor for a MatrixBoard , the method will recieve the amount of characters 
+        /// the board is supposed to hold and its minimum value .
+        /// the method will check if the amount of characters is possible to build a board from 
+        /// based on the stracture of a sudoku board and if there are enough possible values for
+        /// the board starting from the minValue and to a total of sqrt(inputLength) possible values 
+        /// </summary>
+        /// <param name="inputLength"> the amount of characters
+        /// the board is suppsed to hold </param>
+        /// <param name="minValue"> the minimum possible value for the board </param>
+        /// <exception cref="WrongBoardInputException"> an exception indicating a wrong input for the board
+        /// , will be thrown if building a sudoku board based on the given parameters is impossible </exception>
         public MatrixBoard(int inputLength, char minValue)
         {
             double sqrt = Math.Sqrt(inputLength);
@@ -47,9 +60,17 @@ namespace Sudoku_omega.BoardRepresentations
                     tiles[i, j] = new BoardTile(EmptyTile, this);
         }
 
+        /// <summary>
+        /// method for populating the built board based on the characters in the users
+        /// input string 
+        /// </summary>
+        /// <param name="input"> the users input string </param>
+        /// <exception cref="WrongBoardInputException"> will be thrown in case the input contains
+        /// invalid characters based on its length an the minValue </exception>
+        /// <exception cref="BoardUnsolvableException"> will be thrown in case the input goes against 
+        /// the rules of sudoku (more than one of the same value in a row , col , block ) </exception>
         public void BuildSudokuBoard(string input)
         {
-            // method validates input for a sudoku board and initializes it
             char inputChr;
             for (int i = 0; i < Dimension; i++)
                 for (int j = 0; j < Dimension; j++)
@@ -66,14 +87,25 @@ namespace Sudoku_omega.BoardRepresentations
                         tiles[i, j] = new BoardTile(inputChr, this);
                     }
                 }
-            AddRelatives();
         }
-        private void AddRelatives()
+        /// <summary>
+        /// method itrated through the locations on the board and calls AddRelativesForOne()
+        /// for each location.
+        /// </summary>
+        public void AddRelatives()
         {
             for (int i = 0; i < Dimension; i++)
                 for (int j = 0; j < Dimension; j++)
                     AddRelativesForOne(i, j);
         }
+
+        /// <summary>
+        /// methods recieves a location on the board and adds 
+        /// all the related tiles to the RelatedTiles collection of
+        /// the tile in the given location
+        /// </summary>
+        /// <param name="row"> row on the board of a certain tile </param>
+        /// <param name="col"> column on the board of a certain tile </param>
         private void AddRelativesForOne(int row, int col)
         {
             int subSquareStartRow = (int)(row / SubSquareDimension) * SubSquareDimension;
@@ -82,22 +114,38 @@ namespace Sudoku_omega.BoardRepresentations
             List<BoardTile> related = tile.RelatedTiles;
             for (int i = subSquareStartRow; i < subSquareStartRow + SubSquareDimension; i++)
                 for (int j = subSquareStartCol; j < subSquareStartCol + SubSquareDimension; j++)
-                {
-                    if (!related.Contains(tiles[i, j]))
+                    if (!related.Contains(tiles[i, j]) && tiles[i,j].Value == EmptyTile)
                         related.Add(tiles[i, j]);
-                }
             for (int j = 0; j < Dimension; j++)
-                if (!related.Contains(tiles[row, j]))
+                if (!related.Contains(tiles[row, j]) && tiles[row, j].Value == EmptyTile)
                     related.Add(tiles[row, j]);
             for (int i = 0; i < Dimension; i++)
-                if (!related.Contains(tiles[i, col]))
+                if (!related.Contains(tiles[i, col]) && tiles[i, col].Value == EmptyTile)
                     related.Add(tiles[i, col]);
             related.Remove(tile);
         }
+
+        /// <summary>
+        /// method retrieves a tile in a certain location on the board
+        /// (for out of class use)
+        /// </summary>
+        /// <param name="row"> row on the board of a certain tile </param>
+        /// <param name="col"> column on the board of a certain tile</param>
+        /// <returns> the tile in the given location </returns>
         public BoardTile GetTile(int row, int col)
         {
             return tiles[row, col];
         }
+
+        /// <summary>
+        /// method checks if placing a value for a tile in a certain location 
+        /// on the board alligns with the rules of sudoku
+        /// </summary>
+        /// <param name="row"> row of the tile </param>
+        /// <param name="col"> column of the tile </param>
+        /// <param name="value"> value intended for inserting into the tile </param>
+        /// <returns> true if setting the value for the tile is possible according to sudoku rules ,
+        /// false otherwise </returns>
         public bool IsSafe(int row, int col,
                     char value)
         {
@@ -121,6 +169,11 @@ namespace Sudoku_omega.BoardRepresentations
 
             return true;
         }
+
+        /// <summary>
+        /// methods creates a string representing the board in its actual board form 
+        /// </summary>
+        /// <returns>  a string representing the board in its actual board form </returns>
         public override string ToString()
         {
             var boardPrint = new StringBuilder();

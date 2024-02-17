@@ -8,10 +8,24 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.Solvers
 {
+    /// <summary>
+    /// solver class that implements the Isolver interface
+    /// this class focuses on solving a sudoku using an optimized
+    /// ruled base version of the backtracking recursive algorythm
+    /// </summary>
     internal class BackTrackingSolver : Isolver
     {
+
         public Iboard Board { get; set; }
         public List<BoardTile> EmptyPositions { get; set; }
+
+        /// <summary>
+        /// Constructor for a BackTrackingSolver
+        /// the constructor will recieve a built sudoku board (Iboard interface)
+        /// the constructor will update the possible values for each tile on the board
+        /// based on the existing tiles and create a list of tiles that are empty (with no value )
+        /// </summary>
+        /// <param name="board"> the board that will be the base for the construction of the solver</param>
         public BackTrackingSolver(Iboard board)
         {
             this.Board = board;
@@ -29,6 +43,16 @@ namespace Sudoku_omega.Solvers
                         EmptyPositions.Add(tile);
                 }
         }
+
+        /// <summary>
+        /// method recieves a tile after a new value was given to it
+        /// the method will update all of the possible values of the tiles in
+        /// the same row , col , block ( remove the updated num as a possibility from those tiles)
+        /// </summary>
+        /// <param name="tileUpdated"> tile which value was recently changed</param>
+        /// <returns> list of tiles that had the updated value as a possibility and were updated by 
+        /// the method (possibility was removed)</returns>
+    
         private List<BoardTile> RemovePossibleValues(BoardTile tileUpdated)
         {
             char updatedValue = tileUpdated.Value;
@@ -44,17 +68,38 @@ namespace Sudoku_omega.Solvers
             return posRemoved;
         }
 
+        /// <summary>
+        /// method recieves a collection of tiles using the IEnumerable interface 
+        /// that were recently updated by RemovePossibleValues()
+        /// (a certain number was removed from them as a possibilty)
+        /// the method iterates through the collection and
+        /// retrieves the removed number to the possible values list of each tile in the list
+        /// </summary>
+        /// <param name="posRemoved"> collection of tiles where a possibility was removed</param>
+        /// <param name="updatedValue"> the possibility that was removed</param>
         private void RetrieveRemovedPossibilitys(IEnumerable<BoardTile> posRemoved, char updatedValue)
         {
+            
             foreach (BoardTile tile in posRemoved)
             {
                 tile.PossibleValues.Add(updatedValue);
             }
         }
 
-        public String Solve()
+        /// <summary>
+        /// method for solving the sudoku board on which the solver was built uppon
+        /// it will try to call the backtracking solving algorythm and check if the solving process 
+        /// was succesful
+        /// </summary>
+        /// <returns> a string representing the solved board if the solving process succeded
+        /// (if the board is solveable) , if not , throws an exception </returns>
+        /// <exception cref="BoardUnsolvableException"> exception representing a state where
+        /// the solver was built based on an unsolveable board </exception>
+        public string Solve()
         {
-            if (SolveSudokuReq(FindLeastPossibleValues(EmptyPositions)))
+            if (SolveSudokuReq(FindLeastPossibleValues(new BoardTile('0', Board)
+                /* "garbage" tile with no related tiles so the FindLeastPossibleValues
+                 * method will start from the tile with the least possible values overall on the board */)))
             {
                 return ConvertMatrixToString();
             }
@@ -62,20 +107,26 @@ namespace Sudoku_omega.Solvers
                 throw new BoardUnsolvableException();
         }
 
+        /// <summary>
+        /// the main solving method of this solver class
+        /// a recursive backtracking solving algorythm that will try to
+        /// "guess" a possibly value of a tile each time and try to move forward in the solving process
+        /// each time a tile with no possiblt values is encountered the method returns false and backtracks
+        /// </summary>
+        /// <param name="tile"> the tile for which the current iteration of the solving process
+        /// will try to guess its correct value </param>
+        /// <returns> true if the board is solved (no more empty tiles in the board)
+        /// , false if the solving process failed (supposed to happen only for unsolveable boards)</returns>
         private bool SolveSudokuReq(BoardTile tile)
         {
             if (tile == null)
                 return true;
             EmptyPositions.Remove(tile);
-            BoardTile newTile;
             foreach (char value in tile.PossibleValues)
             {
                 tile.Value = value;
                 List<BoardTile> posRemoved = RemovePossibleValues(tile);
-                newTile = FindLeastPossibleValues(tile.RelatedTiles);
-                if (newTile == null)
-                    newTile = FindLeastPossibleValues(EmptyPositions);
-                if (SolveSudokuReq(newTile))
+                if (SolveSudokuReq(FindLeastPossibleValues(tile)))
                     return true;
                 RetrieveRemovedPossibilitys(posRemoved, value);
                 tile.Value = Board.EmptyTile;
@@ -84,37 +135,55 @@ namespace Sudoku_omega.Solvers
             return false;
         }
 
-        public BoardTile FindLeastPossibleValues(List<BoardTile> forScan)
+        /// <summary>
+        /// methods iterates through a tile's related tiles and searches for the one
+        /// with the least possible values to continue the solving process on ,
+        /// if no one of the tiles relatives is empty the method will search for 
+        /// the empty tile with the least possible values throughout the entire board
+        /// </summary>
+        /// <param name="tile"> the tile which value was recently guessed by the solving process
+        /// , the method will iterate through this tile's related tiles </param>
+        /// <returns> the next tile for iteration in the solving process or null if the board is solved 
+        /// (no empty tiles were left) </returns>
+        public BoardTile FindLeastPossibleValues(BoardTile tile)
         {
             int minPossibleValues = int.MaxValue;
             int possibleValuesCount;
-            BoardTile tileReturned = null;
-            if (forScan != EmptyPositions)
-                foreach (BoardTile tile in forScan)
+            BoardTile tileReturned = null!;
+            foreach (BoardTile related in tile.RelatedTiles)
+            {
+                if (related.Value == Board.EmptyTile)
                 {
-                    if (tile.Value == Board.EmptyTile)
-                    {
-                        possibleValuesCount = tile.PossibleValues.Count;
-                        if (possibleValuesCount < minPossibleValues)
-                        {
-                            minPossibleValues = possibleValuesCount;
-                            tileReturned = tile;
-                        }
-                    }
-                }
-            else
-                foreach (BoardTile tile in forScan)
-                {
-                    possibleValuesCount = tile.PossibleValues.Count;
+                    possibleValuesCount = related.PossibleValues.Count;
                     if (possibleValuesCount < minPossibleValues)
                     {
                         minPossibleValues = possibleValuesCount;
-                        tileReturned = tile;
+                        tileReturned = related;
                     }
                 }
-            return tileReturned;
+            }
+            if (tileReturned == null)
+                {
+                   foreach (BoardTile emptyTile in EmptyPositions)
+                   {
+                       possibleValuesCount = emptyTile.PossibleValues.Count;
+                       if (possibleValuesCount < minPossibleValues)
+                       {
+                          minPossibleValues = possibleValuesCount;
+                          tileReturned = emptyTile;
+                       }
+                   }
+                }
+            return tileReturned!;
         }
-        public string ConvertMatrixToString()
+
+        /// <summary>
+        /// method will be called after a board is successfully solved
+        /// the method will return a representation of the solved board as a one
+        /// line string 
+        /// </summary>
+        /// <returns></returns>
+        private string ConvertMatrixToString()
         {
             var result = new StringBuilder();
 

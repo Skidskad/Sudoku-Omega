@@ -24,6 +24,7 @@ namespace Sudoku_omega
             string puzzleString = "";
             string solution = "";
             char response = '1';
+            string projectRoot = Directory.GetParent(Environment.CurrentDirectory)?.Parent?.Parent?.FullName!;
             while (startMenu)
             {
                 Console.WriteLine("choose between the two options 1/2 , press any other character to exit :\n" +
@@ -44,7 +45,8 @@ namespace Sudoku_omega
                     Console.WriteLine();
                     if (response == 'c')
                     {
-                        handler = new FileIOHandler(@"Files\Input.txt", "C:\\Users\\yoni2\\source\\repos\\Sudoku-omega\\Sudoku-omega\\Files\\OutPut.txt");
+                        handler = new FileIOHandler(Path.Combine(projectRoot, @"Files\InPut.txt")
+                            , Path.Combine(projectRoot, @"Files\OutPut.txt"));
                         startMenu = false;
                     }
                     else if (response != 'b')
@@ -99,13 +101,14 @@ namespace Sudoku_omega
                     // can change construction here for future different board representation
                     Iboard board = new MatrixBoard(puzzleString.Length, minValue);
                     board.BuildSudokuBoard(puzzleString);
+                    board.AddRelatives();
                     // can change construction here for future different solving method 
                     Isolver solver = new BackTrackingSolver(board);
                     watch.Start();
                     solution = solver.Solve();
                     watch.Stop();
                     handler.WriteLine("Sudoku " + boardCnt + " solved successfully.");
-                    Console.WriteLine("Solving time :" + watch.ElapsedMilliseconds);
+                    handler.WriteLine("Solving time :" + watch.ElapsedMilliseconds + "ms");
                     handler.WriteLine("Solution in string : " + solution);
                     handler.WriteLine("solution in board format : \n" + board.ToString() + "\n");
                 }
