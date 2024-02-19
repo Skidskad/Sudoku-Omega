@@ -32,18 +32,20 @@ namespace Sudoku_omega.Solvers
             this.Board = board;
             EmptyPositions = new List<BoardTile>();
             BoardTile tile;
+            HashSet<char> uniqueValues = new HashSet<char>();
             for (int i = 0; i < board.Dimension; i++)
                 for (int j = 0; j < board.Dimension; j++)
                 {
                     tile = Board.GetTile(i, j);
                     if (tile.Value != board.EmptyTile)
                     {
+                        uniqueValues.Add(tile.Value);
                         RemovePossibleValues(tile);
                     }
                     else
                         EmptyPositions.Add(tile);
                 }
-            IterateFriends = (Board.Dimension * Board.Dimension) - EmptyPositions.Count == 1;
+            IterateFriends = uniqueValues.Count < Board.Dimension-1;
         }
 
         /// <summary>

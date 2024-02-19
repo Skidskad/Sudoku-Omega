@@ -114,6 +114,7 @@ namespace Sudoku_omega
                       handler.WriteLine("Solving time :" + watch.ElapsedMilliseconds + "ms");
                       handler.WriteLine("Solution in string : " + solutionOneLiner);
                       handler.WriteLine("solution in board format : \n" + solutionBoardFormat + "\n");
+                      watch.Reset();
                   }
                   catch (Exception e)
                   {
