@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.BoardRepresentations
 {
-    internal class MatrixBoard : Iboard
+    public class MatrixBoard : Iboard
     {
         /// <summary>
         /// a generic board object that implements the IBoard interface
@@ -19,7 +19,7 @@ namespace Sudoku_omega.BoardRepresentations
         /// rest of filling values are dictated by the dimensions of the board
         /// </summary>
 
-        public char EmptyTile { get; set; } = '0';
+        public char EmptyTile { get; set; }
         public char MinValue { get; set; }
         public BoardTile[,] tiles;
         public int Dimension { get; set; }
@@ -40,6 +40,8 @@ namespace Sudoku_omega.BoardRepresentations
         public MatrixBoard(int inputLength, char minValue)
         {
             double sqrt = Math.Sqrt(inputLength);
+            if (inputLength == 0)
+                throw new WrongBoardInputException("no input");
             if (sqrt % 1 != 0)
                 throw new WrongBoardInputException("Input length does not form a square board.");
             if (Math.Sqrt(sqrt) % 1 != 0)
@@ -48,6 +50,7 @@ namespace Sudoku_omega.BoardRepresentations
                 throw new WrongBoardInputException("Input for board is too long , max size for a board is 25x25.");
             Dimension = (int)sqrt;
             this.MinValue = minValue;
+            EmptyTile = (char)((int)minValue-1);
             //checking if there are enough ascii values in the ascii table to represent the board
             if (Dimension > (127 - (int)MinValue + 1))
                 throw new WrongBoardInputException("not enough chars " +
@@ -81,7 +84,7 @@ namespace Sudoku_omega.BoardRepresentations
                         if (inputChr < MinValue
                         || inputChr > MinValue + Dimension - 1)
                             throw new WrongBoardInputException("Input contains invalid characters in relation " +
-                                "to the inputs dimensions and minimun value .");
+                                "to the inputs dimensions and minimun value.");
                         if (!IsSafe(i, j, input[i * Dimension + j]))
                             throw new BoardUnsolvableException();
                         tiles[i, j] = new BoardTile(inputChr, this);
@@ -98,7 +101,6 @@ namespace Sudoku_omega.BoardRepresentations
                 for (int j = 0; j < Dimension; j++)
                     AddRelativesForOne(i, j);
         }
-
         /// <summary>
         /// methods recieves a location on the board and adds 
         /// all the related tiles to the RelatedTiles collection of
@@ -124,7 +126,6 @@ namespace Sudoku_omega.BoardRepresentations
                     related.Add(tiles[i, col]);
             related.Remove(tile);
         }
-
         /// <summary>
         /// method retrieves a tile in a certain location on the board
         /// (for out of class use)
@@ -177,13 +178,26 @@ namespace Sudoku_omega.BoardRepresentations
         public override string ToString()
         {
             var boardPrint = new StringBuilder();
+            string blockBorder = "+"+ string.Concat(Enumerable.Repeat("-", SubSquareDimension*3));
+            string horizontalBorder = string.Concat(Enumerable.Repeat(blockBorder, SubSquareDimension))+"+";
+
+            string verticalBorder = "|";
+
             for (int i = 0; i < Dimension; i++)
             {
+                if (i % SubSquareDimension == 0)
+                    boardPrint.Append(horizontalBorder+"\n");
+
                 for (int j = 0; j < Dimension; j++)
-                    boardPrint.Append(tiles[i, j].Value + " ");
-                if (i < Dimension - 1)
-                    boardPrint.Append('\n');
+                {
+                    if (j % SubSquareDimension == 0)
+                        boardPrint.Append(verticalBorder);
+                    boardPrint.Append($" {tiles[i, j].Value.ToString()} ");
+                }
+                boardPrint.Append(verticalBorder+"\n");
             }
+            boardPrint.Append(horizontalBorder+"\n");
+
             return boardPrint.ToString();
         }
     }

@@ -13,11 +13,12 @@ namespace Sudoku_omega.Solvers
     /// this class focuses on solving a sudoku using an optimized
     /// ruled base version of the backtracking recursive algorythm
     /// </summary>
-    internal class BackTrackingSolver : Isolver
+    public class BackTrackingSolver : Isolver
     {
 
         public Iboard Board { get; set; }
         public List<BoardTile> EmptyPositions { get; set; }
+        private bool IterateFriends { get; set; } 
 
         /// <summary>
         /// Constructor for a BackTrackingSolver
@@ -42,6 +43,7 @@ namespace Sudoku_omega.Solvers
                     else
                         EmptyPositions.Add(tile);
                 }
+            IterateFriends = (Board.Dimension * Board.Dimension) - EmptyPositions.Count == 1;
         }
 
         /// <summary>
@@ -79,7 +81,6 @@ namespace Sudoku_omega.Solvers
         /// <param name="updatedValue"> the possibility that was removed</param>
         private void RetrieveRemovedPossibilitys(IEnumerable<BoardTile> posRemoved, char updatedValue)
         {
-            
             foreach (BoardTile tile in posRemoved)
             {
                 tile.PossibleValues.Add(updatedValue);
@@ -97,7 +98,8 @@ namespace Sudoku_omega.Solvers
         /// the solver was built based on an unsolveable board </exception>
         public string Solve()
         {
-            if (SolveSudokuReq(FindLeastPossibleValues(new BoardTile('0', Board)
+            BoardTile dummy = new BoardTile('0', Board);
+            if (SolveSudokuReq(FindLeastPossibleValues(dummy
                 /* "garbage" tile with no related tiles so the FindLeastPossibleValues
                  * method will start from the tile with the least possible values overall on the board */)))
             {
@@ -106,7 +108,6 @@ namespace Sudoku_omega.Solvers
             else
                 throw new BoardUnsolvableException();
         }
-
         /// <summary>
         /// the main solving method of this solver class
         /// a recursive backtracking solving algorythm that will try to
@@ -150,6 +151,7 @@ namespace Sudoku_omega.Solvers
             int minPossibleValues = int.MaxValue;
             int possibleValuesCount;
             BoardTile tileReturned = null!;
+            if(IterateFriends)
             foreach (BoardTile related in tile.RelatedTiles)
             {
                 if (related.Value == Board.EmptyTile)

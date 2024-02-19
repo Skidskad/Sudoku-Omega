@@ -14,7 +14,7 @@ namespace Sudoku_omega
     /// it can logically have according to the given board and a 
     /// collection of its related tiles on the board
     /// </summary>
-    internal class BoardTile
+    public class BoardTile
     {
         public char Value { get; set; }
         public HashSet<char> PossibleValues { get; set; }

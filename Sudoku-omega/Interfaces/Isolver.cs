@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.Interfaces
 {
-    internal interface Isolver
+    public interface Isolver
     {
         /// <summary>
         /// interface for a class representing an object capable of solving a sudoku board

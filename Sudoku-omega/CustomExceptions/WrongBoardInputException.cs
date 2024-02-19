@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.CustomExceptions
 {
-    internal class WrongBoardInputException : Exception
+    public class WrongBoardInputException : Exception
     {
         /// <summary>
         /// exception indicating the input for creating a board was invalid

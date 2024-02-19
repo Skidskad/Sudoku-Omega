@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.CustomExceptions
 {
-    internal class BoardUnsolvableException : Exception
+    public class BoardUnsolvableException : Exception
     {
         /// <summary>
         /// exception indicating the input represents an unsolveable sudoku board

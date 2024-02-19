@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.CustomExceptions
 {
-    internal class WrongInputFileFormatException:Exception
+    public class WrongInputFileFormatException:Exception
     {
         /// <summary>
         /// exception indicating the input.txt file which is supposed to contain the data

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Sudoku_omega.Interfaces
 {
-    internal interface Iboard
+    public interface Iboard
     {
         /// <summary>
         /// * interface for a class representing a sudoku board
