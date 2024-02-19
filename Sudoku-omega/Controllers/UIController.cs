@@ -26,6 +26,8 @@ namespace Sudoku_omega.Controllers
         public static (string,string) InitiateSolvingProcess(char minValue , string puzzleString)
         {
             string solutionOneLiner, solutionBoardFormat;
+            if (puzzleString == null)
+                throw new EndOfStreamException("EOF encountered in input.");
             // can change construction here for future different board representation
             Iboard board = new MatrixBoard(puzzleString.Length, minValue);
             board.BuildSudokuBoard(puzzleString);
