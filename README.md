@@ -1,6 +1,48 @@
 ﻿# Sudoku-omega
+
+ ## Features
+- Solves a variety of sudoku puzzles .
+- Supports input of Sudoku puzzles through the console or through an input file.
+- Displays the solved puzzle , indicates if the board is unsolveable or if the input is not correct.
+- Easy-to-use console UI to guide the user in inserting inputs for sudoku boards.
+
+ ## Getting Started
+ To get started with using the Sudoku solver, follow these steps:
  
-log :
+1. Clone the repository to your local machine.
+2. Open the solution in your preferred IDE (e.g., Visual Studio).
+3. Build the solution to ensure all dependencies are installed.
+4. Run the application.
+5. choose to insert input for sudoku boards through the cli or through an input file (set up input file correctly according to the instructions in the cli)
+6. if chosen to insert input through a file , press 'c' to continue after correctly setting up the input file .
+7. if chosen to insert input through the cli , enter the minimun value wanted for your board ( 1 for standart boards)
+then enter the full sudoku riddle in a one line string format , use the character one before your minValue character in the ascii table for empty tiles representations.
+8. see the results of your input in the cli \ OutPut.txt file according to your choise.
+
+## Algorithm
+The main algorythm of the project is a backtracking recursive 
+algorythm that iterates through the tiles of the board trying to guess their correct value.
+the algorythm has a rule - based stracture helping it to guess the right value for each tile more times.
+the algorythm saves the possible values of each tile (according to the rules of sudoku) and changes them
+after each operation to make the solving process make logical progress in each iteration.
+each iteration the solving process will try to find the empty tile with the least possible values on the board and
+place a value on it (out of its possible values collection)
+then it will update all its related tiles (row , col ,block ) by updating their possible values collections to not 
+have the updated value .
+the solving process will then try to make a recursive call and return true if the recursive call returns true (the board was solved)
+if the call returns false the algorytm will return the possible values collections of the related tiles back to their original state ,
+return the tile's value to be empty and then try another value out of its possible values.
+if a tile has no possible values at a given iteration it means that there was a mistake somewhere in past iteration ,
+the process returns false and causes a backtrack.
+in a case where all the possibilitys run out in the first tile (the one that the solver started from in the first iteration)
+the solving process will return an exception and a message indicating the given board is unsolveable.
+
+## bibliography and sources of information I used in the project
+https://norvig.com/sudoku.html
+https://chat.openai.com/
+https://www.csc.kth.se/utbildning/kandidatexjobb/datateknik/2012/rapport/berggren_patrik_OCH_nilsson_david_K12011.pdf
+
+## Log :
 
 *day 1 : started thinking about which algorythm to use , stunmbled uppon the reqursive backtracking algorytm for solving a soduko in geeksforgeeks
  asked chatGPT to check how efficient it is compared to other algorytms , response was that it is indeed a quite efficient solution but
