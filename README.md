@@ -102,9 +102,8 @@ more and more game logic method to remove possibilitys and shorted the search of
   advanced solving methods I had no luck with unless I come up with a solution to include them in the existing methods and avoid double or even triple iteration over the board ..... :)
   In day 6 I made some small changed to my main program code , not very significant or relevant to talk about , and I also preety much completed the documentation phase , now Im left with maybe refining the algo some more and the
   unitest phase.
-
-  * day 7 - 8 : on day 7 I finished making my Nunit test project with a total of about 20 tests , was a preety straightforward process , Also about the thing about iterating through a tiles related tiles to find the
-    tile with the minimun value ( the next tile for iteration ) , it appears it's only needed for cases like the 25x25 board with only one value in it , for other cases it just slows things down and somethimes alot ,
-    so i made it work only on a certain condition.
-    day 8 I added the UI class and UIController class for seperating the UI process and the solving process it triggers , resulted in a preety clean flow of code in my opinion and i liked this addition , after that
-    I can preety much say the project is finished.
+* day 7-8 :on day 7 I finished making my Nunit test project with a total of about 20 tests , was a preety straightforward process , Also about the thing about iterating through a tiles related tiles to find the
+  tile with the minimun value ( the next tile for iteration ) , it appears it's only needed for cases like the 25x25 board with only one value in it , for other cases it just slows things down and somethimes alot ,
+  so i made it work only on a certain condition.
+  day 8 I added the UI class and UIController class for seperating the UI process and the solving process it triggers , resulted in a preety clean flow of code in my opinion and i liked this addition , after that
+  can preety much say the project is finished.
