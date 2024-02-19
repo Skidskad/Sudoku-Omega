@@ -106,4 +106,6 @@ more and more game logic method to remove possibilitys and shorted the search of
   tile with the minimun value ( the next tile for iteration ) , it appears it's only needed for cases like the 25x25 board with only one value in it , for other cases it just slows things down and somethimes alot ,
   so i made it work only on a certain condition.
   day 8 I added the UI class and UIController class for seperating the UI process and the solving process it triggers , resulted in a preety clean flow of code in my opinion and i liked this addition , after that
-  can preety much say the project is finished.
+  can preety much say the project is finished , *update : figured out that iterating through a tiles relatives is only helpful when a board has more than one solution , added a small change in the logic
+  to fit that idea , a board has more than one solution if the first state of the board when it is given has less unique values than its (dimensions - 1) - that will be less than 8 unique values for a 9x9 board .
+  Finished for real this time .
